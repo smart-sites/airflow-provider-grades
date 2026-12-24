@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check .
+      - run: uvx ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { airflow: "2.9.3", python: "3.11" }
+          - { airflow: "2.10.5", python: "3.12" }
+          - { airflow: "2.11.0", python: "3.12" }
+          - { airflow: "3.0.6", python: "3.12" }
+          - { airflow: "3.4.1", python: "3.12" }
+          - { airflow: "3.4.1", python: "3.13" }
+    name: Airflow ${{ matrix.airflow }} / Python ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Airflow with its official constraints
+        run: |
+          uv venv
+          uv pip install "apache-airflow==${{ matrix.airflow }}" pytest requests-mock \
+            -c "https://raw.githubusercontent.com/apache/airflow/constraints-${{ matrix.airflow }}/constraints-${{ matrix.python }}.txt"
+          uv pip install -e . --no-deps
+      - run: uv run --no-sync pytest -v

@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airflow-provider-grades"
+description = "Apache Airflow provider for Grades.com reviews: read Google and other review site reviews, get totals, wait for new reviews and send review requests."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Grades.com", email = "support@grades.com" }]
+requires-python = ">=3.9"
+dynamic = ["version"]
+keywords = ["airflow", "apache-airflow", "airflow-provider", "grades", "grades.com", "reviews", "google reviews", "review management"]
+classifiers = [
+    "Framework :: Apache Airflow",
+    "Framework :: Apache Airflow :: Provider",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "apache-airflow>=2.9",
+    "requests>=2.27",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "requests-mock>=1.11"]
+
+[project.urls]
+Homepage = "https://www.grades.com"
+Documentation = "https://www.grades.com/developers"
+Source = "https://github.com/smart-sites/airflow-provider-grades"
+Issues = "https://github.com/smart-sites/airflow-provider-grades/issues"
+
+[project.entry-points.apache_airflow_provider]
+provider_info = "grades_provider.__init__:get_provider_info"
+
+[tool.setuptools.dynamic]
+version = { attr = "grades_provider.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["grades_provider*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::RuntimeWarning", "ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
