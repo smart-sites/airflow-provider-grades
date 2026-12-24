@@ -50,7 +50,8 @@ from airflow.sdk import DAG  # Airflow 2: from airflow import DAG
 from grades_provider.operators.grades import GradesReviewsOperator, GradesReviewSummaryOperator
 from grades_provider.sensors.grades import GradesNewReviewSensor
 
-COMPANY = "{{ var.value.grades_company_uuid }}"  # a business UUID from GradesHook().list_companies()
+# A business UUID from GradesHook().list_companies():
+COMPANY = "{{ var.value.grades_company_uuid }}"
 
 with DAG(
     dag_id="grades_daily_reviews",
